@@ -61,18 +61,20 @@ const submitForm = async () => {
         const valid = await ruleFormRef.value.validate()
         if (!valid) return
         const res = await login(formData)
-        // res 结构: { code, data: { token, userInfo }, msg }
-        const result = res.data || res
-        if (!result.token) {
+        // res 结构: { code, data: { token, userInfo }, msg } 或 { code, data: { data: { token } }, msg }
+        const resData = res.data || res
+        const token = resData?.token || resData?.data?.token
+        const userInfo = resData?.userInfo || resData?.data?.userInfo || {}
+        
+        if (!token) {
             ElMessage.error(res.msg || '登录失败')
             return
         }
-        localStorage.setItem('token', result.token)
-        localStorage.setItem('userInfo', JSON.stringify(result.userInfo))
+        localStorage.setItem('token', token)
+        localStorage.setItem('userInfo', JSON.stringify(userInfo))
         ElMessage.success('登录成功')
         // 登录成功后，根据角色跳转不同的页面
-        // 管理员跳转到后台管理页面，普通用户跳转到情感分析页面
-        if (result.userInfo && result.userInfo.role === 'admin') {
+        if (userInfo.role === 'admin') {
             router.push('/back/dashboard')
         } else {
             router.push('/back/emotional')

@@ -38,18 +38,20 @@ const adminStore = useAdminStore()
 const router = useRouter()
 const route = useRoute()
 
-const robotImg = new URL('@/assets/images/机器人.png', import.meta.url).href
+const robotImg = new URL('../assets/images/机器人.png', import.meta.url).href
 
 // ✅ 直接读 adminStore.isCollapsed（store 导出的就是这个名）
 const isCollapsed = computed(() => adminStore.isCollapsed)
 
-// 找到 /back 父路由的 children
+// 找到 /back 父路由的 children（过滤掉 redirect 路由）
 const menuItems = computed(() => {
   const backRoute = router.options.routes.find(r => r.path === '/back')
-  return (backRoute?.children || []).map(item => ({
-    ...item,
-    path: `/back/${item.path}`,
-  }))
+  return (backRoute?.children || [])
+    .filter(item => !item.redirect && item.meta?.title)
+    .map(item => ({
+      ...item,
+      path: `/back/${item.path}`,
+    }))
 })
 
 // 当前激活的菜单 = 当前完整路径
