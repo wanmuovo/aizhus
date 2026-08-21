@@ -16,7 +16,7 @@ public class SecurityConfig {
     private static final String[] PUBLIC_URLS = {
             "/",
             "/api/test",
-            "api/user/login"};
+            "/api/user/login"};
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)

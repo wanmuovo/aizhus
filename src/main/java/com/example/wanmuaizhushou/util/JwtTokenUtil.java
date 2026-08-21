@@ -5,9 +5,11 @@ import com.auth0.jwt.algorithms.Algorithm;
 import com.example.wanmuaizhushou.config.JwtConfig;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
+import org.springframework.stereotype.Component;
 
 import java.util.Date;
 
+@Component
 public class JwtTokenUtil implements ApplicationContextAware {
     private static final String ISSUER = "mental_health_assistant";
     //用于在静态方法中获取Bean
@@ -25,7 +27,7 @@ public class JwtTokenUtil implements ApplicationContextAware {
     }
 
     //生成JWT
-    public static String generateToken(String username, String userId, Integer roleType) {
+    public static String generateToken(Long userId, String username, Integer userType) {
         try {
             //获取JWT配置
             JwtConfig jwtConfig = getJwtConfig();
@@ -37,7 +39,7 @@ public class JwtTokenUtil implements ApplicationContextAware {
             String token = JWT.create()
                     .withSubject(username)
                     .withClaim("userId", userId)
-                    .withClaim("roleType", roleType)
+                    .withClaim("userType", userType)
                     .withExpiresAt(expiration) //过期时间
                     .withIssuedAt(new Date())  //签发时间
                     .withIssuer(ISSUER)        //签发者

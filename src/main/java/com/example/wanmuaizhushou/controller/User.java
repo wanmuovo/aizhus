@@ -21,11 +21,9 @@ public class User {
     private UserService userService;
 
     @PostMapping("/login")
-    public Result<UserLoginResponseDTO> login(@Valid @RequestBody UserLoginCommandDTO  userLoginCommandDTO) {
-        System.out.println(userLoginCommandDTO.getUsername());
-        System.out.println(userLoginCommandDTO.getPassword());
-        Result<UserLoginResponseDTO> result = userService.login(userLoginCommandDTO);
+    public Result<UserLoginResponseDTO> login(@Valid @RequestBody UserLoginCommandDTO  commandDTO) {
+        UserLoginResponseDTO result = userService.login(commandDTO);
         System.out.println(result);
-        return result;
+        return Result.ok(result);
     }
 }

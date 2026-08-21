@@ -17,7 +17,7 @@ public class Result <T> {
 
     }
     public  static <T> Result<T> ok(T data){
-        Result<T> result =new Result<>();
+        Result<T> result =ok();
         result.setData(data);
         return result;
     }

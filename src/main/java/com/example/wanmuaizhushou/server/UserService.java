@@ -8,6 +8,8 @@ import com.example.wanmuaizhushou.entily.User;
 import com.example.wanmuaizhushou.enumclass.UserStatus;
 import com.example.wanmuaizhushou.exeception.BusinessException;
 import com.example.wanmuaizhushou.mapper.UserMapper;
+import com.example.wanmuaizhushou.server.convert.UserConvert;
+import com.example.wanmuaizhushou.util.JwtTokenUtil;
 import jakarta.annotation.Resource;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -19,7 +21,7 @@ public class UserService {
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public Result <UserLoginResponseDTO> login (UserLoginCommandDTO  commandDTO){
+    public UserLoginResponseDTO  login (UserLoginCommandDTO  commandDTO){
         //构建查询条件
         LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(User::getUsername, commandDTO.getUsername())
@@ -45,8 +47,11 @@ public class UserService {
 
         }
 
-
-     return null;
+        //生成JWT令牌
+        String token = JwtTokenUtil.generateToken(user.getId(), user.getUsername(), user.getUserType());
+        System.out.println(token);
+        UserLoginResponseDTO.UserDetailResponseDTO userInfo = UserConvert.entityToDetailResponse(user);
+        return UserConvert.entityToLoginResponse(token, userInfo);
     }
 
 }
