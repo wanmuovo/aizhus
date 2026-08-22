@@ -2,12 +2,14 @@ package com.example.wanmuaizhushou.entily;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.example.wanmuaizhushou.enumclass.UserStatus;
-import com.example.wanmuaizhushou.enumclass.UserType;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import com.baomidou.mybatisplus.annotation.TableName;
 // 添加必要的导入
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -18,6 +20,9 @@ import java.time.LocalDateTime;
 
 @Data
 @TableName("user")
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class User {
     // 用户ID
     @TableId(type = IdType.AUTO)
@@ -96,31 +101,31 @@ public class User {
 //    /**
 //     * 获取显示名称（优先显示昵称，否则显示用户名）
 //     */
-    public String getDisplayName() {
-        return nickname != null && !nickname.trim().isEmpty() ? nickname : username;
-    }
+//    public String getDisplayName() {
+//        return nickname != null && !nickname.trim().isEmpty() ? nickname : username;
+//    }
 //
 //    /**
 //     * 获取用户类型显示名称
 //     */
-    public String getUserTypeDisplayName() {
-        try {
-            return UserType.fromCode(userType).getDescription();
-        } catch (IllegalArgumentException e) {
-            return "未知";
-        }
-    }
+//    public String getUserTypeDisplayName() {
+//        try {
+//            return UserType.fromCode(userType).getDescription();
+//        } catch (IllegalArgumentException e) {
+//            return "未知";
+//        }
+//    }
 //
 //    /**
 //     * 获取用户状态显示名称
 //     */
-    public String getStatusDisplayName() {
-        try {
-            return UserStatus.fromCode(status).getDescription();
-        } catch (IllegalArgumentException e) {
-            return "未知";
-        }
-    }
+//    public String getStatusDisplayName() {
+//        try {
+//            return UserStatus.fromCode(status).getDescription();
+//        } catch (IllegalArgumentException e) {
+//            return "未知";
+//        }
+//    }
 //}
 
 

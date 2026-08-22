@@ -1,6 +1,7 @@
 package com.example.wanmuaizhushou.controller;
 
 import com.example.wanmuaizhushou.DTO.commmand.UserLoginCommandDTO;
+import com.example.wanmuaizhushou.DTO.commmand.UserRegisterCommandDTO;
 import com.example.wanmuaizhushou.DTO.response.UserLoginResponseDTO;
 import com.example.wanmuaizhushou.common.Result;
 import com.example.wanmuaizhushou.server.UserService;
@@ -20,10 +21,24 @@ public class User {
     @Resource
     private UserService userService;
 
+
+    /**
+     * 用户登录
+     * @param userLoginCommandDTO
+     * @return
+     */
     @PostMapping("/login")
-    public Result<UserLoginResponseDTO> login(@Valid @RequestBody UserLoginCommandDTO  commandDTO) {
-        UserLoginResponseDTO result = userService.login(commandDTO);
+    public Result<UserLoginResponseDTO> login(@Valid @RequestBody UserLoginCommandDTO  userLoginCommandDTO) {
+        System.out.println(userLoginCommandDTO.getUsername());
+        System.out.println(userLoginCommandDTO.getPassword());
+        Result<UserLoginResponseDTO> result = userService.login(userLoginCommandDTO);
         System.out.println(result);
-        return Result.ok(result);
+        return result;
     }
+
+    @PostMapping("/add")
+    public Result<UserLoginResponseDTO.UserDetailResponseDTO> add(@Valid @RequestBody UserRegisterCommandDTO userRegisterCommandDTO) {
+        return userService.add(userRegisterCommandDTO);
+    }
+
 }

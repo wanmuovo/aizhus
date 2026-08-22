@@ -1,11 +1,15 @@
 package com.example.wanmuaizhushou.server;
 
+import cn.hutool.json.JSON;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.wanmuaizhushou.DTO.commmand.UserLoginCommandDTO;
+import com.example.wanmuaizhushou.DTO.commmand.UserRegisterCommandDTO;
 import com.example.wanmuaizhushou.DTO.response.UserLoginResponseDTO;
 import com.example.wanmuaizhushou.common.Result;
 import com.example.wanmuaizhushou.entily.User;
 import com.example.wanmuaizhushou.enumclass.UserStatus;
+import com.example.wanmuaizhushou.enumclass.UserType;
 import com.example.wanmuaizhushou.exeception.BusinessException;
 import com.example.wanmuaizhushou.mapper.UserMapper;
 import com.example.wanmuaizhushou.server.convert.UserConvert;
@@ -21,7 +25,7 @@ public class UserService {
 
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public UserLoginResponseDTO  login (UserLoginCommandDTO  commandDTO){
+    public Result<UserLoginResponseDTO>  login (UserLoginCommandDTO  commandDTO){
         //构建查询条件
         LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(User::getUsername, commandDTO.getUsername())
@@ -48,10 +52,45 @@ public class UserService {
         }
 
         //生成JWT令牌
-        String token = JwtTokenUtil.generateToken(user.getId(), user.getUsername(), user.getUserType());
+        String token = JwtTokenUtil.generateToken(user.getUsername(), String.valueOf(user.getId()), user.getUserType());
         System.out.println(token);
         UserLoginResponseDTO.UserDetailResponseDTO userInfo = UserConvert.entityToDetailResponse(user);
-        return UserConvert.entityToLoginResponse(token, userInfo);
+        return Result.ok(UserConvert.entityToLoginResponse(token, userInfo));
     }
+
+    public Result<UserLoginResponseDTO.UserDetailResponseDTO> add(UserRegisterCommandDTO userRegisterCommandDTO){
+        System.out.println(JSONUtil.parseObj(userRegisterCommandDTO));
+        //检查用户名是否存在
+        LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(User::getUsername, userRegisterCommandDTO.getUsername());
+        User user = userMapper.selectOne(queryWrapper);
+        if(user != null){
+            throw new BusinessException("用户名已存在");
+        }
+        //检查邮箱是否存在
+        queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(User::getEmail, userRegisterCommandDTO.getEmail());
+        user = userMapper.selectOne(queryWrapper);
+        if(user != null){
+            throw new BusinessException("邮箱已存在");
+        }
+        //判断用户类型
+        if(!UserType.isValidCode(userRegisterCommandDTO.getUserType())){
+            throw new BusinessException("用户类型无效");
+        }
+
+        //创建用户实体
+        String password = passwordEncoder.encode(userRegisterCommandDTO.getPassword().trim());
+        User newUser = UserConvert.registerCommandToEntity(userRegisterCommandDTO, password);
+        newUser.setStatus(UserStatus.NORMAL.getCode());
+        if (newUser.getUserType() == null) {
+            newUser.setUserType(UserType.USER.getCode());
+        }
+        userMapper.insert(newUser);
+        UserLoginResponseDTO.UserDetailResponseDTO userInfo = UserConvert.entityToDetailResponse(newUser);
+        return Result.ok(userInfo);
+    }
+
+
 
 }

@@ -1,6 +1,7 @@
 package com.example.wanmuaizhushou.enumclass;
 
 import lombok.Getter;
+
 @Getter
 public enum UserType {
 

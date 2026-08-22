@@ -1,7 +1,7 @@
 package com.example.wanmuaizhushou.common;
 
-import ch.qos.logback.core.model.processor.ModelHandlerException;
 import com.example.wanmuaizhushou.exeception.BusinessException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -20,6 +20,12 @@ public class GlobarExceptionHandler {
                 .map(FieldError::getDefaultMessage)
                 .collect(Collectors.joining(","));
       return Result.error(ResultCode.PARAM_ERROR.getCode(), ResultCode.PARAM_ERROR.getMsg(), message) ;
+    }
+
+    //处理请求体JSON解析异常
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public Result<String> handlerMessageNotReadable(HttpMessageNotReadableException e){
+        return Result.error(ResultCode.PARAM_INVALID.getCode(), "请求体格式错误，请检查JSON格式", null);
     }
 
     //处理业务异常

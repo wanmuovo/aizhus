@@ -27,7 +27,7 @@ public class JwtTokenUtil implements ApplicationContextAware {
     }
 
     //生成JWT
-    public static String generateToken(Long userId, String username, Integer userType) {
+    public static String generateToken(String username, String userId, Integer roleType) {
         try {
             //获取JWT配置
             JwtConfig jwtConfig = getJwtConfig();
@@ -39,7 +39,7 @@ public class JwtTokenUtil implements ApplicationContextAware {
             String token = JWT.create()
                     .withSubject(username)
                     .withClaim("userId", userId)
-                    .withClaim("userType", userType)
+                    .withClaim("roleType", roleType)
                     .withExpiresAt(expiration) //过期时间
                     .withIssuedAt(new Date())  //签发时间
                     .withIssuer(ISSUER)        //签发者
