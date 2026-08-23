@@ -2,10 +2,20 @@ package com.example.wanmuaizhushou.util;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTCreationException;
+import com.auth0.jwt.exceptions.JWTVerificationException;
+import com.auth0.jwt.interfaces.DecodedJWT;
+import com.auth0.jwt.interfaces.JWTVerifier;
 import com.example.wanmuaizhushou.config.JwtConfig;
+import jakarta.servlet.ServletRegistration;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.Getter;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.Date;
 
@@ -49,4 +59,93 @@ public class JwtTokenUtil implements ApplicationContextAware {
             throw new RuntimeException("JWT生成失败", e);
         }
     }
+    //提取token
+    public static String extractToken(HttpServletRequest request) {
+        if(request ==null){
+            return null;
+        }
+        String tokenHeadere = request.getHeader("token");
+        if(StringUtils.hasText(tokenHeadere)){
+            //去掉可能误带的前后空格和双引号
+            String token = tokenHeadere.trim();
+            if(token.startsWith("\"") && token.endsWith("\"")){
+                token = token.substring(1, token.length() - 1);
+            }
+            return token;
+        }
+        return null;
+    }
+
+    //获取当前token
+    public static String getCurrentToken() {
+     ServletRequestAttributes  attributes=(ServletRequestAttributes)  RequestContextHolder.getRequestAttributes();
+     if(attributes != null){
+         HttpServletRequest request = attributes.getRequest();
+         String token =(String) request.getAttribute("jwttoken");
+         if(token != null){
+             return token;
+         }
+        String headerToken = extractToken(request);
+         return headerToken;
+     }
+     return null;
+    }
+
+    //验证token
+    public static JwtTokenVerificationResult verifyToken(String token) {
+        DecodedJWT jwt;
+        try {
+            jwt = verifyAndDecode(token);
+        } catch (JWTVerificationException e) {
+            //token无效或已过期，返回null
+            return null;
+        }
+        String userIdStr = jwt.getClaim("userId").asString();
+        Long userId = StringUtils.hasText(userIdStr) ? Long.parseLong(userIdStr) : null;
+        String username = jwt.getSubject();
+
+        //角色的类型
+        Integer roleType =  null;
+        try {
+            roleType = jwt.getClaim("roleType").asInt();
+        } catch (Exception e) {
+            String roleTypeStr = jwt.getClaim("roleType").asString();
+            if(StringUtils.hasText(roleTypeStr)){
+                roleType = Integer.parseInt(roleTypeStr);
+            }
+        }
+        if(userId != null  && StringUtils.hasText(username) && roleType != null) {
+            return new JwtTokenVerificationResult(userId, roleType, username, true);
+        }
+
+        return null;
+    }
+    public static DecodedJWT verifyAndDecode(String token) {
+        if (!StringUtils.hasText(token)) {
+            throw new JWTVerificationException("token不能为空");
+        }
+        //token解码
+        Algorithm algorithm = Algorithm.HMAC256(getJwtConfig().getSecret());
+        JWTVerifier verifier = JWT.require(algorithm)
+                .withIssuer(ISSUER)
+                .build();
+        return verifier.verify(token);
+    }
+
+    //token验证结果封装类
+    @Getter
+    public static class JwtTokenVerificationResult {
+        private final Long userId;
+        private final Integer roleType;
+        private final String username;
+        private final boolean valid;
+
+        public JwtTokenVerificationResult(Long userId, Integer roleType, String username, boolean valid) {
+            this.userId = userId;
+            this.roleType = roleType;
+            this.username = username;
+            this.valid = valid;
+        }
+    }
+
 }

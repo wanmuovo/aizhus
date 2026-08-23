@@ -5,13 +5,11 @@ import com.example.wanmuaizhushou.DTO.commmand.UserRegisterCommandDTO;
 import com.example.wanmuaizhushou.DTO.response.UserLoginResponseDTO;
 import com.example.wanmuaizhushou.common.Result;
 import com.example.wanmuaizhushou.server.UserService;
+import com.example.wanmuaizhushou.util.JwtTokenUtil;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/user")
@@ -36,9 +34,27 @@ public class User {
         return result;
     }
 
+    /**
+     * 注册
+     * @param userRegisterCommandDTO
+     * @return
+     */
     @PostMapping("/add")
     public Result<UserLoginResponseDTO.UserDetailResponseDTO> add(@Valid @RequestBody UserRegisterCommandDTO userRegisterCommandDTO) {
         return userService.add(userRegisterCommandDTO);
     }
 
+    /**
+     * 获取当前用户信息
+     * @return
+     */
+    @GetMapping ("/current")
+    public Result<UserLoginResponseDTO.UserDetailResponseDTO> getCurrentUser(){
+        String token = JwtTokenUtil.getCurrentToken();
+        JwtTokenUtil.JwtTokenVerificationResult result = JwtTokenUtil.verifyToken(token);
+        Long userId = result.getUserId();
+        //调用userService获取用户详情
+        UserLoginResponseDTO.UserDetailResponseDTO userDetailResponseDTO = userService.getUserById(userId);
+        return Result.ok(userDetailResponseDTO);
+    }
 }

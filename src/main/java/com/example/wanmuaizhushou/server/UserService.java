@@ -23,8 +23,14 @@ public class UserService {
     @Resource
     private UserMapper userMapper;
 
+
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
+    /**
+     * 用户登录
+     * @param commandDTO
+     * @return
+     */
     public Result<UserLoginResponseDTO>  login (UserLoginCommandDTO  commandDTO){
         //构建查询条件
         LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
@@ -58,6 +64,11 @@ public class UserService {
         return Result.ok(UserConvert.entityToLoginResponse(token, userInfo));
     }
 
+    /**
+     * 用户注册
+     * @param userRegisterCommandDTO
+     * @return
+     */
     public Result<UserLoginResponseDTO.UserDetailResponseDTO> add(UserRegisterCommandDTO userRegisterCommandDTO){
         System.out.println(JSONUtil.parseObj(userRegisterCommandDTO));
         //检查用户名是否存在
@@ -91,6 +102,16 @@ public class UserService {
         return Result.ok(userInfo);
     }
 
+    public UserLoginResponseDTO.UserDetailResponseDTO getUserById(Long userId){
+        User user = userMapper.selectById(userId);
+        if(user == null){
+            throw new BusinessException("用户不存在");
+        }
+        if (!user.isActive()){
+            throw new BusinessException("用户已被禁用,请联系管理员");
+        }
 
+        return UserConvert.entityToDetailResponse(user);
+    }
 
 }
