@@ -64,12 +64,20 @@ public class JwtTokenUtil implements ApplicationContextAware {
         if(request ==null){
             return null;
         }
-        String tokenHeadere = request.getHeader("token");
-        if(StringUtils.hasText(tokenHeadere)){
+        //优先从token头获取，其次从Authorization头获取
+        String tokenHeader = request.getHeader("token");
+        if(!StringUtils.hasText(tokenHeader)){
+            tokenHeader = request.getHeader("Authorization");
+        }
+        if(StringUtils.hasText(tokenHeader)){
             //去掉可能误带的前后空格和双引号
-            String token = tokenHeadere.trim();
+            String token = tokenHeader.trim();
             if(token.startsWith("\"") && token.endsWith("\"")){
                 token = token.substring(1, token.length() - 1);
+            }
+            //去掉Bearer前缀
+            if(token.startsWith("Bearer ")){
+                token = token.substring(7);
             }
             return token;
         }
@@ -81,7 +89,7 @@ public class JwtTokenUtil implements ApplicationContextAware {
      ServletRequestAttributes  attributes=(ServletRequestAttributes)  RequestContextHolder.getRequestAttributes();
      if(attributes != null){
          HttpServletRequest request = attributes.getRequest();
-         String token =(String) request.getAttribute("jwttoken");
+         String token =(String) request.getAttribute("jwtToken");
          if(token != null){
              return token;
          }
