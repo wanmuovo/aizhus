@@ -53,7 +53,7 @@ const loading = ref(false)
 const article = ref(null)
 
 const getImage = (url) => {
-    return url ? 'http://159.75.169.224:1235' + url : 'https://file.itndedu.com/psychology_ai.png'
+    return url ? baseUploadUrl + url : 'https://file.itndedu.com/psychology_ai.png'
 }
 
 const formatDate = (dateStr) => {
