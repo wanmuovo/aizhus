@@ -50,9 +50,8 @@ public class User {
      */
     @GetMapping ("/current")
     public Result<UserLoginResponseDTO.UserDetailResponseDTO> getCurrentUser(){
-        String token = JwtTokenUtil.getCurrentToken();
-        JwtTokenUtil.JwtTokenVerificationResult result = JwtTokenUtil.verifyToken(token);
-        Long userId = result.getUserId();
+        //获取当前用户ID
+        Long userId = JwtTokenUtil.getCurrentUserId();
         //调用userService获取用户详情
         UserLoginResponseDTO.UserDetailResponseDTO userDetailResponseDTO = userService.getUserById(userId);
         return Result.ok(userDetailResponseDTO);

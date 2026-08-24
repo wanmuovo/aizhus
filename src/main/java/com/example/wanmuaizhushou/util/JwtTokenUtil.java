@@ -99,6 +99,16 @@ public class JwtTokenUtil implements ApplicationContextAware {
      return null;
     }
 
+    //获取当前登录用户的ID
+    public static Long getCurrentUserId() {
+        String token = getCurrentToken();
+        if (!StringUtils.hasText(token)) {
+            return null;
+        }
+        JwtTokenVerificationResult result = verifyToken(token);
+        return result != null ? result.getUserId() : null;
+    }
+
     //验证token
     public static JwtTokenVerificationResult verifyToken(String token) {
         DecodedJWT jwt;

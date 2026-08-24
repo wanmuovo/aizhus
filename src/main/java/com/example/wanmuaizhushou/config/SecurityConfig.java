@@ -5,6 +5,7 @@ import cn.hutool.json.JSONUtil;
 import com.example.wanmuaizhushou.common.Result;
 import com.example.wanmuaizhushou.common.ResultCode;
 import com.example.wanmuaizhushou.util.JwtAuthicationFilter;
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -43,6 +44,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         //允许所有请求
                         .requestMatchers(PUBLIC_URLS).permitAll()
+                        //放行异步分发(SSE等响应式接口),原请求已认证
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                         //其他请求需要认证
                         .anyRequest().authenticated()
                 )
